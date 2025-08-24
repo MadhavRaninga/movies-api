@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Movie Poster Search - Dark Theme</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+      min-height: 100vh;
+      padding: 40px 20px;
+      text-align: center;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Animated background elements */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        radial-gradient(circle at 20% 80%, rgba(30, 30, 60, 0.4) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(60, 30, 60, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(30, 60, 90, 0.2) 0%, transparent 50%);
+      z-index: -1;
+      animation: backgroundMove 20s ease-in-out infinite;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.02) 0%, transparent 20%),
+        radial-gradient(circle at 90% 80%, rgba(255, 255, 255, 0.02) 0%, transparent 20%),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.01) 0%, transparent 30%);
+      z-index: -1;
+      animation: backgroundMove 25s ease-in-out infinite reverse;
+    }
+
+    @keyframes backgroundMove {
+      0%, 100% { transform: translateX(0) translateY(0); }
+      25% { transform: translateX(-20px) translateY(-10px); }
+      50% { transform: translateX(20px) translateY(10px); }
+      75% { transform: translateX(-10px) translateY(20px); }
+    }
+
+    /* Header styling */
+    .header {
+      margin-bottom: 50px;
+    }
+
+    .title {
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+      margin-bottom: 10px;
+      background: linear-gradient(45deg, #ffffff, #e0e0e0, #ffffff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: titleGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes titleGlow {
+      from { 
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+        filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.3));
+      }
+      to { 
+        text-shadow: 0 4px 30px rgba(0, 0, 0, 0.9);
+        filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.5));
+      }
+    }
+
+    .subtitle {
+      font-size: 1.2rem;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 30px;
+      animation: fadeInUp 1s ease-out 0.5s both;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Search container */
+    .search-container {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 50px;
+      animation: fadeInUp 1s ease-out 0.7s both;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #888;
+      font-size: 18px;
+      z-index: 2;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      max-width: 500px;
+      padding: 18px 20px 18px 55px;
+      font-size: 18px;
+      border: none;
+      border-radius: 50px;
+      outline: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      background: rgba(30, 30, 30, 0.8);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    input[type="text"]:focus {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
+      background: rgba(40, 40, 40, 0.9);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    input[type="text"]::placeholder {
+      color: #aaa;
+    }
+
+    /* Images grid */
+    #imges {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Movie card styling */
+    .movie-card {
+      background: rgba(20, 20, 20, 0.8);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      animation: fadeInScale 0.6s ease-out both;
+      position: relative;
+    }
+
+    .movie-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(45deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 1;
+      border-radius: 20px;
+      pointer-events: none;
+    }
+
+    .movie-card:hover::before {
+      opacity: 1;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-15px) scale(1.05);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.8);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .movie-card img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      transition: all 0.4s ease;
+      position: relative;
+      z-index: 0;
+    }
+
+    .movie-card:hover img {
+      transform: scale(1.1);
+      filter: brightness(1.2) contrast(1.1);
+    }
+
+    .movie-info {
+      padding: 20px;
+      text-align: left;
+      background: rgba(15, 15, 15, 0.9);
+      position: relative;
+      z-index: 2;
+    }
+
+    .movie-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+      line-height: 1.3;
+    }
+
+    .movie-year {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .movie-year i {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .movie-type {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.1);
+      padding: 4px 12px;
+      border-radius: 15px;
+      display: inline-block;
+      text-transform: capitalize;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(5px);
+    }
+
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Staggered animation for cards */
+    .movie-card:nth-child(1) { animation-delay: 0.1s; }
+    .movie-card:nth-child(2) { animation-delay: 0.2s; }
+    .movie-card:nth-child(3) { animation-delay: 0.3s; }
+    .movie-card:nth-child(4) { animation-delay: 0.4s; }
+    .movie-card:nth-child(5) { animation-delay: 0.5s; }
+    .movie-card:nth-child(6) { animation-delay: 0.6s; }
+    .movie-card:nth-child(7) { animation-delay: 0.7s; }
+    .movie-card:nth-child(8) { animation-delay: 0.8s; }
+    .movie-card:nth-child(9) { animation-delay: 0.9s; }
+    .movie-card:nth-child(10) { animation-delay: 1.0s; }
+
+    /* Floating decorative elements */
+    .floating-element {
+      position: fixed;
+      pointer-events: none;
+      opacity: 0.3;
+      font-size: 20px;
+      animation: float 6s ease-in-out infinite;
+      z-index: -1;
+      filter: grayscale(0.3);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(180deg); }
+    }
+
+    .floating-element:nth-child(1) {
+      top: 10%;
+      left: 10%;
+      animation-delay: 0s;
+    }
+
+    .floating-element:nth-child(2) {
+      top: 20%;
+      right: 15%;
+      animation-delay: -2s;
+    }
+
+    .floating-element:nth-child(3) {
+      top: 60%;
+      left: 5%;
+      animation-delay: -4s;
+    }
+
+    .floating-element:nth-child(4) {
+      bottom: 20%;
+      right: 10%;
+      animation-delay: -1s;
+    }
+
+    .floating-element:nth-child(5) {
+      bottom: 40%;
+      left: 20%;
+      animation-delay: -3s;
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+      .title {
+        font-size: 2.5rem;
+      }
+      
+      input[type="text"] {
+        max-width: 90%;
+        padding: 15px 20px 15px 50px;
+        font-size: 16px;
+      }
+      
+      #imges {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        padding: 10px;
+      }
+      
+      .movie-card img {
+        height: 250px;
+      }
+
+      .movie-info {
+        padding: 15px;
+      }
+
+      .movie-title {
+        font-size: 1.1rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .title {
+        font-size: 2rem;
+      }
+      
+      .subtitle {
+        font-size: 1rem;
+      }
+      
+      #imges {
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 15px;
+      }
+      
+      .movie-card img {
+        height: 200px;
+      }
+
+      .movie-info {
+        padding: 12px;
+      }
+
+      .movie-title {
+        font-size: 1rem;
+      }
+
+      .movie-year {
+        font-size: 0.8rem;
+      }
+
+      .movie-type {
+        font-size: 0.75rem;
+        padding: 3px 8px;
+      }
+    }
+
+    /* Loading and empty states */
+    .loading-message {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 1.2rem;
+      margin-top: 50px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.8; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    /* Additional dark theme enhancements */
+    .movie-card:hover .movie-title {
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+    }
+
+    .movie-card:hover .movie-year {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .movie-card:hover .movie-type {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    /* Subtle glow effects */
+    .search-container:hover .search-icon {
+      color: #fff;
+      text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Floating decorative elements -->
+  <div class="floating-element">🎬</div>
+  <div class="floating-element">🎭</div>
+  <div class="floating-element">🎪</div>
+  <div class="floating-element">🎵</div>
+  <div class="floating-element">⭐</div>
+
+  <!-- Header section -->
+  <div class="header">
+    <h1 class="title">🎬 Movie Finder</h1>
+    <p class="subtitle">Discover amazing movie posters instantly</p>
+  </div>
+
+  <!-- Search section -->
+  <div class="search-container">
+    <i class="fas fa-search search-icon"></i>
+    <input type="text" id="input" placeholder="Search for movies..." oninput="poster()">
+  </div>
+
+  <!-- Images container -->
+  <div id="imges"></div>
+
+  <script>
+    function poster() {
+      let input = document.getElementById("input").value;
+      let imges = document.getElementById("imges");
+      imges.innerHTML = ""
+      fetch(`http://www.omdbapi.com/?s=${input}&apikey=8c12792a`)
+        .then((req) => req.json())
+        .then((res) => {
+          res.Search.forEach(element => {
+            // Create movie card container
+            let movieCard = document.createElement("div");
+            movieCard.className = "movie-card";
+            
+            // Create image
+            let img = document.createElement("img");
+            img.setAttribute("src", element.Poster);
+            img.setAttribute("alt", element.Title);
+            
+            // Create movie info container
+            let movieInfo = document.createElement("div");
+            movieInfo.className = "movie-info";
+            
+            // Create title
+            let title = document.createElement("h3");
+            title.className = "movie-title";
+            title.textContent = element.Title;
+            
+            // Create year
+            let year = document.createElement("div");
+            year.className = "movie-year";
+            year.innerHTML = `<i class="fas fa-calendar-alt"></i> ${element.Year}`;
+            
+            // Create type
+            let type = document.createElement("span");
+            type.className = "movie-type";
+            type.textContent = element.Type;
+            
+            // Append elements
+            movieInfo.appendChild(title);
+            movieInfo.appendChild(year);
+            movieInfo.appendChild(type);
+            
+            movieCard.appendChild(img);
+            movieCard.appendChild(movieInfo);
+            
+            imges.appendChild(movieCard);
+          });
+        })
+    }
+  </script>
+</body>
+
+</html>
